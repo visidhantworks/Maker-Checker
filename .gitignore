@@ -1,0 +1,52 @@
+# macOS and temporary files
+.DS_Store
+*.swp
+*.swo
+*~
+
+# Local secrets and machine-specific configuration
+.env
+.env.*
+!.env.example
+**/application-local.properties
+**/application-local.yml
+**/application-local.yaml
+/secrets/
+/wallet/
+*.jks
+*.p12
+*.pfx
+*.key
+
+# Logs, JVM dumps and generated reports
+*.log
+*.hprof
+hs_err_pid*
+replay_pid*
+/output/
+/tmp/
+
+# Local load-test credentials
+/sessions.json
+/checker-sessions.json
+/test-sessions.json
+
+# Database files and exports
+*.dmp
+*.dbf
+*.ctl
+
+# Local monitoring storage, not dashboard configuration
+/prometheus-data/
+/grafana-data/
+/target/
+/.vscode/
+/0
+/MakerCheckerLocal4.sql
+/schema.sql
+/*.docx
+/*.pdf
+/docs/*-evidence-*/
+/docs/legacy-return-review-*/
+/docs/performance/
+/docs/main-database-deployment-*.json

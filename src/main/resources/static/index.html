@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Maker Checker | Corporate Workspace</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" type="module"></script>
+</head>
+<body>
+  <div id="login-screen" class="login-screen">
+    <main class="login-box">
+      <div class="brand-mark" aria-hidden="true">MC</div>
+      <p class="eyebrow">CORPORATE WORKSPACE</p>
+      <h1>Maker Checker</h1>
+      <p class="muted">Sign in to access your workspace.</p>
+      <form id="login-form" class="stack">
+        <label for="username">User ID</label>
+        <input id="username" name="username" autocomplete="username" required>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <button class="button primary" type="submit">Sign in <span aria-hidden="true">&rarr;</span></button>
+      </form>
+      <p id="login-error" class="form-error" role="alert"></p>
+      <div class="login-footer">Secure corporate access <span>WEB</span></div>
+    </main>
+  </div>
+
+  <div id="workspace" class="workspace" hidden>
+    <aside class="sidebar">
+      <div class="sidebar-brand"><span class="brand-mark small">MC</span><div><strong>Maker Checker</strong><small>Corporate workspace</small></div></div>
+      <p class="nav-label">WORKSPACE</p>
+      <nav aria-label="Main navigation">
+        <button type="button" class="nav-item" data-view="requests">Requests and history</button>
+        <button type="button" class="nav-item" data-view="settings">Account settings</button>
+        <button type="button" class="nav-item" data-view="rules" hidden>Approval rules</button>
+        <button type="button" class="nav-item" data-view="postings" hidden>Posting operations</button>
+        <button type="button" class="nav-item" data-view="audit" hidden>Audit timeline</button>
+        <button type="button" class="nav-item" data-view="queue" hidden><span aria-hidden="true">&#9776;</span> Checker queue</button>
+        <button type="button" class="nav-item" data-view="submit"><span aria-hidden="true">&#43;</span> New submission</button>
+        <button type="button" class="nav-item" data-view="manage"><span aria-hidden="true">&#9635;</span> Manage request</button>
+        <button type="button" class="nav-item" data-view="notifications"><span aria-hidden="true">&#9675;</span> Notifications <span id="notification-badge" class="badge" hidden></span></button>
+      </nav>
+      <div class="sidebar-footer"><span class="status-dot"></span> Connected securely</div>
+    </aside>
+    <div class="main-area">
+      <header class="topbar"><div><span class="topbar-label">CORPORATE</span><span class="topbar-separator">/</span><span id="breadcrumb">Checker queue</span></div><div class="topbar-right"><span id="user-label">Signed in</span><button id="logout" class="text-button" type="button">Sign out</button></div></header>
+      <main class="content">
+        <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+        <button id="check-last-result" class="button secondary" type="button" hidden>Check last confirmation result</button>
+        <section id="view-postings" class="view" hidden>
+          <div class="page-heading"><div><h1>Posting operations</h1><span id="posting-adapter" class="section-tag"></span></div><button id="refresh-postings" type="button" class="button secondary" title="Refresh postings" aria-label="Refresh postings">&#8635;</button></div>
+          <label for="posting-filter">Posting status</label><select id="posting-filter"><option value="ALL">All approved requests</option><option value="FAILED">Confirmed failure</option><option value="PENDING">Pending / outcome unknown</option><option value="SUCCESS">Posted</option><option value="NOT_STARTED">Awaiting initial posting</option></select>
+          <div class="table-wrap"><table><thead><tr><th>Request</th><th>Reference</th><th>Status</th><th>CBS reference / error</th><th>Details</th></tr></thead><tbody id="posting-list"></tbody></table></div>
+          <p id="posting-empty" hidden>No matching approved requests.</p>
+          <div class="form-actions"><button id="posting-prev" type="button" class="button secondary" aria-label="Previous posting page">&larr;</button><span id="posting-page"></span><button id="posting-next" type="button" class="button secondary" aria-label="Next posting page">&rarr;</button></div>
+          <section id="posting-detail" hidden><h2 id="posting-title" class="rule-subheading"></h2><p id="posting-summary"></p><p id="posting-state" role="status"></p>
+            <div class="actions"><button id="posting-retry" type="button" class="button primary" hidden>Retry posting</button><button id="posting-reconcile" type="button" class="button secondary" hidden>Reconcile with CBS</button><button id="posting-refresh-detail" type="button" class="button secondary" title="Refresh posting detail" aria-label="Refresh posting detail">&#8635;</button></div>
+            <div class="table-wrap rule-subheading"><table><thead><tr><th>Attempt</th><th>Status</th><th>CBS reference / error</th><th>Started</th><th>Completed</th></tr></thead><tbody id="posting-attempts"></tbody></table></div>
+          </section>
+        </section>
+        <section id="view-rules" class="view" hidden>
+          <div class="page-heading"><h1>Approval rules</h1><button id="refresh-rules" class="button secondary" type="button">Refresh</button></div>
+          <div class="actions"><label for="rule-select">Active rule</label><select id="rule-select"></select><button id="new-rule" type="button" class="button secondary">New rule</button></div>
+          <form id="rule-editor" hidden>
+            <h2 id="rule-editor-title">Rule</h2>
+            <div class="form-grid"><div><label for="rule-name">Rule name</label><input id="rule-name" maxlength="100" required></div><div><label for="rule-service">Service</label><select id="rule-service" required></select></div><div><label for="rule-type">Approval type</label><select id="rule-type"><option value="O">O - Any one eligible checker</option><option value="S">S - One specified role</option><option value="M">M - Minimum approvers</option><option value="A">A - All eligible checkers</option><option value="C">C - Custom stages</option></select></div><div id="rule-min-field" hidden><label for="rule-min">Minimum approvers</label><input id="rule-min" type="number" min="1" max="999" step="1" value="1"></div><div id="rule-order-field" hidden><label><input id="rule-ordered" type="checkbox"> Ordered stages</label></div></div>
+            <label class="rule-auto-permission"><input id="rule-auto-auth" type="checkbox"> Allow auto-authorisation for flagged makers</label>
+            <div class="section-heading rule-subheading"><h2>Stages and eligible roles</h2><button id="add-rule-stage" type="button" class="button secondary" title="Add stage" aria-label="Add stage">+</button></div>
+            <div class="table-wrap"><table><thead><tr><th>Stage</th><th>Role</th><th>Required count</th><th>Order</th><th>Remove</th></tr></thead><tbody id="rule-stages"></tbody></table></div>
+            <div class="section-heading rule-subheading"><h2>Account amount slabs</h2><button id="add-rule-slab" type="button" class="button secondary" title="Add slab" aria-label="Add slab">+</button></div>
+            <div class="table-wrap"><table><thead><tr><th>Account</th><th>Minimum</th><th>Maximum (blank: unlimited)</th><th>Remove</th></tr></thead><tbody id="rule-slabs"></tbody></table></div>
+            <div class="form-actions"><button id="propose-rule" class="button primary" type="submit">Submit for approval</button></div>
+          </form>
+          <h2 class="rule-subheading">Proposals</h2><div class="table-wrap"><table><thead><tr><th>ID</th><th>Rule</th><th>Proposed by</th><th>Status</th><th>Review</th></tr></thead><tbody id="rule-drafts"></tbody></table></div>
+          <section id="rule-review" hidden><h2 id="rule-review-title" class="rule-subheading"></h2><div id="rule-review-content"></div><div class="form-actions"><button id="approve-rule" type="button" class="button primary">Approve</button><button id="reject-rule" type="button" class="button secondary">Reject</button></div></section>
+        </section>
+        <section id="view-audit" class="view" hidden>
+          <div class="page-heading"><h1>Audit timeline</h1></div>
+          <div id="audit-requests">
+            <form id="audit-search" class="actions audit-search">
+              <div><label for="audit-request-id">Request ID</label><input id="audit-request-id" type="number" inputmode="numeric" min="1" step="1"></div>
+              <button type="submit" class="button secondary">Find requests</button>
+              <button id="audit-clear-search" type="button" class="button secondary">Clear</button>
+            </form>
+            <div class="table-wrap"><table><thead><tr><th scope="col">Request</th><th scope="col">Reference</th><th scope="col">Status</th><th scope="col">Maker</th><th scope="col">Details</th></tr></thead><tbody id="audit-request-list"></tbody></table></div>
+            <p id="audit-request-empty" class="muted" hidden>No matching requests.</p>
+            <div class="form-actions audit-pager"><button id="audit-requests-prev" type="button" class="button secondary" aria-label="Previous request page" disabled>&larr;</button><span id="audit-requests-page" aria-live="polite"></span><button id="audit-requests-next" type="button" class="button secondary" aria-label="Next request page" disabled>&rarr;</button></div>
+          </div>
+          <section id="audit-detail" hidden>
+            <div class="section-heading"><h2 id="audit-title" tabindex="-1"></h2><button id="audit-back" type="button" class="button secondary">&larr; Requests</button></div>
+            <p id="audit-summary" class="muted"></p>
+            <ol id="audit-events" class="audit-events"></ol>
+            <p id="audit-event-empty" class="muted" hidden>No events recorded.</p>
+            <div class="form-actions audit-pager"><button id="audit-events-prev" type="button" class="button secondary" aria-label="Previous timeline page" disabled>&larr;</button><span id="audit-events-page" aria-live="polite"></span><button id="audit-events-next" type="button" class="button secondary" aria-label="Next timeline page" disabled>&rarr;</button></div>
+          </section>
+        </section>
+        <section id="view-requests" class="view" hidden>
+          <div class="page-heading"><h1>Requests and history</h1><button id="refresh-requests" class="button secondary" type="button">Refresh</button></div>
+          <label for="request-filter">Status</label><select id="request-filter"><option value="">All statuses</option><option value="P">Pending</option><option value="Q">Returned</option><option value="A">Approved</option><option value="R">Rejected</option><option value="X">Withdrawn</option><option value="E">Expired</option></select>
+          <div class="table-wrap"><table><thead><tr><th>Request</th><th>Reference</th><th>Amount</th><th>Status</th><th>Maker</th><th>Details</th></tr></thead><tbody id="request-body"></tbody></table></div>
+          <p id="request-empty" hidden>No matching requests.</p>
+          <div class="form-actions"><button id="requests-prev" type="button" class="button secondary" aria-label="Previous page">&larr;</button><span id="requests-page"></span><button id="requests-next" type="button" class="button secondary" aria-label="Next page">&rarr;</button></div>
+          <section id="request-detail" hidden><h2 id="request-title"></h2><p id="request-summary"></p><h2>Posting</h2><div id="posting-history"></div><h2>Decision history</h2><div id="decision-history"></div><h2>Conversation history</h2><div id="conversation-history"></div></section>
+        </section>
+        <section id="view-settings" class="view" hidden>
+          <section id="demo-device-section" hidden><h2>Demo device alerts</h2><label><input id="demo-device-enabled" type="checkbox"> Register this demo device</label><p class="muted">Simulated delivery only</p><button id="refresh-receipts" type="button" class="button secondary">Refresh receipts</button><div id="demo-receipts"></div></section>
+          <h1>Account settings</h1><h2>Change password</h2>
+          <form id="password-change-form" class="stack settings-form"><label for="current-password">Current password</label><input id="current-password" type="password" autocomplete="current-password" maxlength="128" required><label for="new-password">New password</label><input id="new-password" type="password" autocomplete="new-password" minlength="12" maxlength="72" required><label for="repeat-password">Confirm new password</label><input id="repeat-password" type="password" autocomplete="new-password" minlength="12" maxlength="72" required><button type="submit" class="button primary">Change password</button></form>
+          <section id="unlock-section" hidden><h2>Unlock account</h2><form id="unlock-form" class="stack settings-form"><label for="unlock-user">User ID</label><input id="unlock-user" maxlength="100" required><button class="button secondary" type="submit">Unlock account</button></form></section>
+        </section>
+        <section id="view-queue" class="view">
+          <div class="page-heading"><div><p class="eyebrow">WORKSPACE / REVIEW</p><h1>Checker queue</h1><p class="muted">Requests assigned to you for review.</p></div><div class="actions"><button class="button secondary" type="button" id="refresh-queue">&#8635; <span>Refresh</span></button><button class="button primary" type="button" data-open-view="submit">&#43; New submission</button></div></div>
+          <div class="summary-strip"><div><span>Assigned requests</span><strong id="queue-count">&mdash;</strong></div><div><span>Queue status</span><strong class="summary-status"><span class="status-dot"></span> Pending review</strong></div></div>
+          <div class="section-heading"><div><h2>Pending requests</h2><p class="muted">Select a request to take action or open its conversation.</p></div><span class="section-tag">LIVE QUEUE</span></div>
+          <div class="table-wrap"><table><thead><tr><th>Request ID</th><th>Iteration</th><th>Stage</th><th>Assigned</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody id="queue-body"></tbody></table><div id="queue-empty" class="empty-state" hidden><div class="empty-icon">&#10003;</div><strong>No pending requests</strong><p>Assigned requests will appear here.</p></div></div>
+        </section>
+        <section id="view-submit" class="view" hidden>
+          <div class="page-heading"><div><p class="eyebrow">WORKSPACE / MAKER</p><h1>New submission</h1><p class="muted">Create a request for checker approval.</p></div></div>
+          <div class="form-section"><div class="section-heading"><div><h2>Request details</h2><p class="muted">Enter the transaction details.</p></div><span class="section-tag">NEW REQUEST</span></div>
+            <form id="submit-form"><div class="form-grid"><div><label for="service-id">Service ID</label><input id="service-id" type="number" min="1" step="1" required></div><div><label for="account-id">Account ID</label><input id="account-id" type="number" min="1" step="1" required></div><div><label for="business-ref">Business reference</label><input id="business-ref" maxlength="100" required></div><div><label for="amount">Amount</label><input id="amount" type="number" min="0" step="0.01" required></div></div><div class="form-actions"><button class="button primary" type="submit">Continue to confirmation &rarr;</button></div></form>
+          </div>
+        </section>
+        <section id="view-manage" class="view" hidden>
+          <div class="page-heading"><div><p class="eyebrow">WORKSPACE / REQUESTS</p><h1>Manage request</h1><p class="muted">Take action on a request or open its conversation.</p></div></div>
+          <div class="form-section"><div class="section-heading"><div><h2>Request action</h2><p class="muted">Choose an action for the authorization.</p></div></div>
+            <form id="action-form"><div class="form-grid"><div><label for="auth-id">Request ID</label><input id="auth-id" type="number" min="1" step="1" required></div><div><label for="action-type">Action</label><select id="action-type"><option value="approve">Approve</option><option value="return">Return to maker</option><option value="reject">Reject</option><option value="resubmit">Resubmit</option><option value="withdraw">Withdraw</option></select></div><div id="remarks-field" hidden><label for="remarks">Remarks</label><textarea id="remarks" rows="3" minlength="10" maxlength="500"></textarea></div><div id="resubmit-amount-field" hidden><label for="resubmit-amount">Amount</label><input id="resubmit-amount" type="number" min="0" step="0.01"></div></div><div class="form-actions"><button class="button primary" type="submit">Continue &rarr;</button><button class="button secondary" id="open-chat" type="button">Open conversation</button></div></form>
+          </div>
+          <div id="chat-section" class="form-section chat-section" hidden><div class="section-heading"><div><h2>Conversation</h2><p id="chat-title" class="muted"></p></div><button class="button secondary compact" type="button" id="refresh-chat">&#8635; Refresh</button></div><div id="chat-messages" class="chat-messages"></div><form id="chat-form" class="chat-form"><label class="sr-only" for="chat-text">Message</label><input id="chat-text" maxlength="1000" placeholder="Write a message" required><button class="button primary" type="submit">Send</button></form></div>
+        </section>
+        <section id="view-notifications" class="view" hidden><div class="page-heading"><div><p class="eyebrow">WORKSPACE / ACTIVITY</p><h1>Notifications</h1><p class="muted">Recent updates for your requests.</p></div><button class="button secondary" type="button" id="refresh-notifications">&#8635; Refresh</button></div><div id="notification-list" class="notification-list"></div></section>
+      </main>
+      <footer class="footer"><span>Maker Checker &middot; Corporate workspace</span><span>Internal use</span></footer>
+    </div>
+  </div>
+  <dialog id="confirm-dialog" class="dialog"><form id="confirm-form"><div class="dialog-head"><div><p class="eyebrow">SECURE CONFIRMATION</p><h2 id="confirm-title">Confirm action</h2></div><button type="button" id="close-dialog" class="icon-button" aria-label="Close">&times;</button></div><p id="confirm-description" class="muted"></p><div class="step-indicator"><span id="step-one" class="current">1. Verification</span><span id="step-two">2. Confirmation</span></div><div id="otp-panel" class="stack"><p id="otp-message" class="muted">Checking verification requirements...</p><div id="otp-field" hidden><label for="otp">One-time password</label><input id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="10"></div><button id="verify-button" class="button primary" type="button">Continue</button></div><div id="tpin-panel" class="stack" hidden><label for="tpin">Transaction PIN</label><input id="tpin" type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]{4,8}" maxlength="8"><button class="button primary" type="submit">Confirm action</button></div><p id="confirm-error" class="form-error" role="alert"></p><button id="check-confirmation-result" type="button" class="button secondary" hidden>Check confirmation result</button></form></dialog>
+</body>
+</html>

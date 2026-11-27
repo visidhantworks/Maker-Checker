@@ -1,0 +1,114 @@
+{
+  "properties": [
+    {
+      "name": "makerchecker.cbs.mock-outcome",
+      "type": "java.lang.String",
+      "description": "Outcome simulated by the demo core-banking adapter.",
+      "defaultValue": "SUCCESS"
+    },
+    {
+      "name": "makerchecker.cbs.operation-lease-seconds",
+      "type": "java.lang.Integer",
+      "description": "Lease duration for a posting or reconciliation attempt, in seconds.",
+      "defaultValue": 120
+    },
+    {
+      "name": "makerchecker.confirmation.ttl-seconds",
+      "type": "java.lang.Integer",
+      "description": "Lifetime of a workflow confirmation, in seconds.",
+      "defaultValue": 300
+    },
+    {
+      "name": "makerchecker.otp.hash-secret",
+      "type": "java.lang.String",
+      "description": "Base64-encoded 32-byte key for hashing OTPs. Supply as a deployment secret."
+    },
+    {
+      "name": "makerchecker.password-init.users",
+      "type": "java.lang.String",
+      "description": "Comma-separated accounts selected for the development-only password initializer."
+    },
+    {
+      "name": "makerchecker.security.allow-local-http",
+      "type": "java.lang.Boolean",
+      "description": "Allow plain HTTP on loopback for local development only.",
+      "defaultValue": false
+    },
+    {
+      "name": "makerchecker.security.pin-max-failed-attempts",
+      "type": "java.lang.Integer",
+      "description": "Failed transaction PIN attempts before account lockout.",
+      "defaultValue": 5
+    },
+    {
+      "name": "makerchecker.security.pin-verifier-key",
+      "type": "java.lang.String",
+      "description": "Base64-encoded 32-byte encryption key for enrolled PIN verifiers. Supply as a deployment secret."
+    },
+    {
+      "name": "makerchecker.security.session-cleanup-ms",
+      "type": "java.lang.Long",
+      "description": "Delay between expired-session cleanup runs, in milliseconds.",
+      "defaultValue": 60000
+    },
+    {
+      "name": "makerchecker.workflow.jobs-enabled",
+      "type": "java.lang.Boolean",
+      "description": "Enable the posting, demo device and returned-request maintenance jobs.",
+      "defaultValue": false
+    },
+    {
+      "name": "makerchecker.workflow.returned-open-days",
+      "type": "java.lang.Integer",
+      "description": "How many days a returned request remains open before it expires.",
+      "defaultValue": 7
+    },
+    {
+      "name": "makerchecker.workflow.posting-delay-ms",
+      "type": "java.lang.Long",
+      "description": "Delay between posting-job runs, in milliseconds.",
+      "defaultValue": 5000
+    },
+    {
+      "name": "makerchecker.workflow.posting-initial-delay-ms",
+      "type": "java.lang.Long",
+      "description": "Delay before the first posting-job run, in milliseconds.",
+      "defaultValue": 5000
+    },
+    {
+      "name": "makerchecker.workflow.push-delay-ms",
+      "type": "java.lang.Long",
+      "description": "Delay between demo device dispatch runs, in milliseconds.",
+      "defaultValue": 5000
+    },
+    {
+      "name": "makerchecker.workflow.push-initial-delay-ms",
+      "type": "java.lang.Long",
+      "description": "Delay before the first demo device dispatch run, in milliseconds.",
+      "defaultValue": 5000
+    },
+    {
+      "name": "makerchecker.workflow.expiry-delay-ms",
+      "type": "java.lang.Long",
+      "description": "Delay between returned-request maintenance runs, in milliseconds.",
+      "defaultValue": 60000
+    },
+    {
+      "name": "makerchecker.workflow.expiry-initial-delay-ms",
+      "type": "java.lang.Long",
+      "description": "Delay before the first returned-request maintenance run, in milliseconds.",
+      "defaultValue": 60000
+    }
+  ],
+  "hints": [
+    {
+      "name": "makerchecker.cbs.mock-outcome",
+      "values": [
+        { "value": "SUCCESS" },
+        { "value": "REJECTED" },
+        { "value": "TIMEOUT" },
+        { "value": "TIMEOUT_AFTER_SUCCESS" }
+      ]
+    }
+  ]
+}
